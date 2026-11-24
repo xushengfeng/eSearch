@@ -251,11 +251,15 @@ async function dispaly2screen(
                 const command = _command as string;
                 try {
                     const path = commandSavePath;
-                    fs.rm(path, () => {});
-                    execSync(command, {});
+                    fs.rmSync(path, { force: true });
+                    // execSync 默认会把命令的 stderr 写回本进程 stderr；空 stderr 在
+                    // 旧内核 + Electron V8 sandbox 下会因零长度 write 报 EFAULT，
+                    // 所以显式接管 stdio，错误改由下面的 catch 处理。
+                    execSync(command, { stdio: ["ignore", "pipe", "pipe"] });
                     buffer = fs.readFileSync(path);
-                    fs.rm(path, () => {});
+                    fs.rmSync(path, { force: true });
                 } catch (error) {
+                    console.error("外部截屏命令执行失败", error);
                     d({
                         message: _t("命令运行出错，无法读取截屏，请检查设置"),
                         buttons: [_t("确定")],

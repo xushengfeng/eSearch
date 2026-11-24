@@ -1,7 +1,7 @@
 // @ts-check
 const fs = require("node:fs");
 const path = require("node:path");
-const { execSync } = require("node:child_process");
+const { execFileSync } = require("node:child_process");
 const { createHash } = require("node:crypto");
 const yauzl = require("yauzl");
 
@@ -236,7 +236,50 @@ async function downloadBergamotRuntime() {
     console.log(`Bergamot 运行时已下载: ${result.runtime.asset}`);
 }
 
-const beforePack = async () => {
+const ARCH_NAME = { 0: "ia32", 1: "x64", 2: "armv7l", 3: "arm64" };
+const installedTargetDeps = new Set();
+
+/**
+ * node-screenshots 按平台和架构拆成可选依赖，pnpm 默认只安装宿主平台那一份。
+ * 在 x64 机器上打 arm64 包时需要显式补装，否则包里没有
+ * node-screenshots-linux-arm64-gnu，arm64 用户只能改用外部截屏命令。
+ * @param {{ arch: number, electronPlatformName: string }} context
+ */
+function installTargetPlatformDeps(context) {
+    const cpu = ARCH_NAME[context.arch] ?? process.arch;
+    const os = context.electronPlatformName;
+    const key = `${os}-${cpu}`;
+    if (installedTargetDeps.has(key)) return;
+    installedTargetDeps.add(key);
+
+    // pnpm 默认只安装宿主平台的平台包，把目标平台也带上它才会装目标架构的
+    // node-screenshots；不带 --force，避免顺手把其它平台的包（如 esbuild）全下下来。
+    if (os !== process.platform || cpu !== process.arch) {
+        const args = ["install"];
+        for (const i of new Set([process.platform, os])) args.push("--os", i);
+        for (const i of new Set([process.arch, cpu])) args.push("--cpu", i);
+        if (os === "linux") args.push("--libc", "glibc");
+        console.log(`安装 ${os}-${cpu} 的平台依赖：pnpm ${args.join(" ")}`);
+        execFileSync(process.platform === "win32" ? "pnpm.cmd" : "pnpm", args, {
+            stdio: "inherit",
+            // Windows 上 execFile 不能直接启动 .cmd，需要 shell
+            shell: process.platform === "win32",
+        });
+    }
+
+    const pkg =
+        os === "linux"
+            ? `node-screenshots-linux-${cpu}-gnu`
+            : os === "win32"
+              ? `node-screenshots-win32-${cpu}-msvc`
+              : `node-screenshots-darwin-${cpu}`;
+    if (!checkPath(path.join(__dirname, "node_modules", pkg, "package.json"))) {
+        throw new Error(`缺少 ${pkg}，${os}-${cpu} 包将无法截屏`);
+    }
+}
+
+const beforePack = async (context) => {
+    installTargetPlatformDeps(context);
     await downloadBergamotRuntime();
 
     if (!checkPath("./assets/fonts/FiraCode-Regular.woff2")) {
@@ -425,10 +468,6 @@ for (const i of otherPlatform) {
 }
 files?.push(`!node_modules/uiohook-napi/prebuilds/${platform}-${archFilter}`);
 
-if (arch !== process.arch) {
-    execSync("pnpm install --force"); // 安装node-screenshots
-}
-
 // 移除 node-screenshots其他平台架构
 const nodeScreenshotsList = [
     "win32-x64-msvc",
@@ -448,7 +487,9 @@ for (const i of nodeScreenshotsList) {
         }
     }
     if (i.startsWith(platform)) {
-        if (!i.startsWith(`${platform}-${arch}`)) {
+        // Linux 发布包都基于 glibc，musl 的包不打包
+        const otherLibc = platform === "linux" && i.endsWith("-musl");
+        if (!i.startsWith(`${platform}-${arch}`) || otherLibc) {
             files?.push(`!node_modules/node-screenshots-${i}`);
         }
     }
