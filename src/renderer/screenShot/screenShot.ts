@@ -3,7 +3,7 @@ const { ipcRenderer, nativeImage, shell, dialog } =
 
 import type { MessageBoxSyncOptions, NativeImage } from "electron";
 import { renderSendSync } from "../../../lib/ipc";
-import { tryxAwait } from "../../../lib/utils";
+import { tryD, tryxAwait } from "../../../lib/utils";
 import { getSessionBusPath } from "../../../lib/wayland";
 import { waylandShotInit } from "./waylandShot";
 
@@ -147,11 +147,14 @@ export function getWindowInfos(
             rect,
             dipRect,
             id: win.id(),
-            pid: win.pid(),
-            appName: win.appName(),
-            title: win.title(),
-            z: win.z(),
-            minimized: win.isMinimized(),
+            // A window without _NET_WM_PID is legal (EWMH does not require it), and xcap throws for it,
+            // which used to abort the whole enumeration and with it the screenshot UI. Read every
+            // property defensively and use -1 so such a window is never mistaken for our own.
+            pid: tryD(() => win.pid(), -1),
+            appName: tryD(() => win.appName(), ""),
+            title: tryD(() => win.title(), ""),
+            z: tryD(() => win.z(), 0),
+            minimized: tryD(() => win.isMinimized(), false),
             displayId,
         };
     });
