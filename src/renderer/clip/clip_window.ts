@@ -4449,10 +4449,8 @@ const saveType = view()
     .attr({ id: "save_type" })
     .addInto(centerBarEl)
     .add(view().add(t("保存文件格式为")));
-const saveTypeList: (typeof type)[] = ["png", "jpg", "webp", "bmp"];
-if (await isImageFormatSupported("avif")) saveTypeList.push("avif");
-saveTypeList.push("svg");
-const suffixList = saveTypeList.map((i) =>
+const saveTypeList: (typeof type)[] = ["png", "jpg", "webp", "bmp", "svg"];
+const suffixItem = (i: typeof type) =>
     view()
         .data({ value: i })
         .add(i)
@@ -4460,9 +4458,17 @@ const suffixList = saveTypeList.map((i) =>
             type = i;
             showSaveBar(false);
             save(() => renderSendSync("clip_save", [i]));
-        }),
-);
+        });
+const suffixList = saveTypeList.map(suffixItem);
 view().attr({ id: "suffix" }).add(suffixList).addInto(saveType);
+isImageFormatSupported("avif").then((supported) => {
+    if (!supported) return;
+    const svgIndex = saveTypeList.indexOf("svg");
+    const avifItem = suffixItem("avif");
+    suffixList[svgIndex].el.before(avifItem.el);
+    saveTypeList.splice(svgIndex, 0, "avif");
+    suffixList.splice(svgIndex, 0, avifItem);
+});
 
 const editor = view().attr({ id: "editor" }).addInto();
 const mainCanvas = ele("canvas").attr({ id: "main_photo" }).el;
