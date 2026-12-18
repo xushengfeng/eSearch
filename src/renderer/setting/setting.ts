@@ -2903,8 +2903,8 @@ function bindRun2() {
 }
 
 const editedItem = addClass(
-    { borderInlineStart: `1px solid ${cssColor.f}`, paddingInlineStart: "2px" },
-    {},
+    { boxShadow: `-1px 0 ${cssColor.f}` },
+    { "&:dir(rtl)": { boxShadow: `1px 0 ${cssColor.f}` } },
 );
 
 function setEidtedItem(el: ElType<HTMLElement>, x: boolean) {
