@@ -88,14 +88,15 @@ function drawText(
     const lineHeight = distance(firstline[3], firstline[0]);
     const lineNum = boxSrc.length;
     let fontSize = lineHeight;
-    ctx.font = `${fontSize}px serif`;
+    const fontFamily = store.get("字体.主要字体") || "sans-serif";
+    ctx.font = `${fontSize}px ${fontFamily}`;
     const textWidth = ctx.measureText(text).width;
     const boxWidth = distance(box[1], box[0]);
     const boxHeight = distance(box[3], box[0]);
     const oneLineWidth = boxWidth * lineNum;
     if (textWidth > oneLineWidth) {
         fontSize = Math.floor((fontSize * oneLineWidth) / textWidth);
-        ctx.font = `${fontSize}px serif`;
+        ctx.font = `${fontSize}px ${fontFamily}`;
     }
 
     const gap =
