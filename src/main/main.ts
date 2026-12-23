@@ -738,11 +738,39 @@ function loadIcon(...paths: string[]) {
     return fallbackIcon;
 }
 
-const trayIcons = {
-    macTem: loadIcon(join(runPath, "assets/logo/bw/macIconTemplate.png")),
+const isMac = process.platform === "darwin";
+
+/** macOS 托盘图标按 16pt 显示，同时提供 1x 和 2x 分辨率 */
+function macTrayIcon(image: NativeImage, highRes = image) {
+    const icon = nativeImage.createEmpty();
+    const small = image.resize({ width: 16, height: 16, quality: "best" });
+    const large = highRes.resize({ width: 32, height: 32, quality: "best" });
+    icon.addRepresentation({ scaleFactor: 1, dataURL: small.toDataURL() });
+    icon.addRepresentation({ scaleFactor: 2, dataURL: large.toDataURL() });
+    return icon;
+}
+
+const trayIconSources = {
+    macTemplate: loadIcon(join(runPath, "assets/logo/bw/macIconTemplate.png")),
+    macTemplate2x: loadIcon(
+        join(runPath, "assets/logo/bw/macIconTemplate@2x.png"),
+    ),
     color: loadIcon(join(runPath, "assets/logo/32x32.png")),
     white: loadIcon(join(runPath, "assets/logo/bw/32x32_white.png")),
     black: loadIcon(join(runPath, "assets/logo/bw/32x32_black.png")),
+};
+
+const macTemplateIcon = macTrayIcon(
+    trayIconSources.macTemplate,
+    trayIconSources.macTemplate2x,
+);
+macTemplateIcon.setTemplateImage(true);
+
+const trayIcons = {
+    macTem: macTemplateIcon,
+    color: isMac ? macTrayIcon(trayIconSources.color) : trayIconSources.color,
+    white: isMac ? macTrayIcon(trayIconSources.white) : trayIconSources.white,
+    black: isMac ? macTrayIcon(trayIconSources.black) : trayIconSources.black,
 };
 const notifyIcon = loadIcon(join(runPath, "assets/logo/64x64.png"));
 
@@ -803,6 +831,7 @@ app.whenReady().then(() => {
         // 托盘
         try {
             tray = new Tray(trayIcons.color);
+            setTray();
         } catch (e) {
             console.error(`托盘创建失败：${e}`);
         }
@@ -1064,31 +1093,26 @@ function setTray() {
         if (image) tray?.setImage(image);
     };
     const i = store.get("托盘");
+    if (isMac && (i === "跟随系统" || i === "跟随系统反")) {
+        setImage(trayIcons.macTem);
+        return;
+    }
     if (i === "彩色") {
         setImage(trayIcons.color);
-    }
-    if (i === "白") {
+    } else if (i === "白") {
         setImage(trayIcons.white);
-    }
-    if (i === "黑") {
+    } else if (i === "黑") {
         setImage(trayIcons.black);
-    }
-    if (i === "跟随系统" || i === "跟随系统反") {
-        if (isMac) setImage(trayIcons.macTem);
-    }
-    if (i === "跟随系统") {
+    } else if (i === "跟随系统") {
         setImage(
             nativeTheme.shouldUseDarkColors ? trayIcons.black : trayIcons.white,
         );
-    }
-    if (i === "跟随系统反") {
+    } else if (i === "跟随系统反") {
         setImage(
             nativeTheme.shouldUseDarkColors ? trayIcons.white : trayIcons.black,
         );
     }
 }
-
-const isMac = process.platform === "darwin";
 
 function setMenu() {
     const menuTemplate = [
