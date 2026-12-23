@@ -708,9 +708,9 @@ export function createDingItem(opts: DingItemOptions): DingItem {
         ocrTransStateBar.el.classList.remove(Class.hide);
         ocrTransStateBar.sv("正在OCR识别...");
         const shot = snapshot();
-        const p = await preTranAndOcr(shot);
-        ocrTransStateBar.sv("正在翻译...");
         try {
+            const p = await preTranAndOcr(shot);
+            ocrTransStateBar.sv("正在翻译...");
             await drawTranslation(
                 imageP,
                 data,
@@ -738,7 +738,13 @@ export function createDingItem(opts: DingItemOptions): DingItem {
                     void video.play().catch(() => {});
                 }
             } else {
-                if (!data.translation) await translate();
+                if (!data.translation) {
+                    await translate();
+                    if (!data.translation) {
+                        data.isTranslate = false;
+                        return;
+                    }
+                }
                 div.query("canvas")?.style({ display: "" });
                 if (data.live) {
                     video.pause();
