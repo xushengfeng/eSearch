@@ -1,5 +1,6 @@
 import type { InitOcrBase } from "esearch-ocr";
 import ort from "../lib/ort";
+import { toOrtProvider } from "../lib/ortProvider";
 
 const path = require("node:path") as typeof import("path");
 const fs = require("node:fs") as typeof import("fs");
@@ -63,7 +64,7 @@ function loadOCR(
         return null;
     }
     const localOCR = require("esearch-ocr") as typeof import("esearch-ocr");
-    const provider = store.get("AI.运行后端") || "cpu";
+    const provider = toOrtProvider(store.get("AI.运行后端"));
     console.log("ocr provider", provider);
 
     return {

@@ -35,6 +35,7 @@ import { renderOn, renderSend, renderSendSync } from "../../../lib/ipc";
 import { t } from "../../../lib/translate/translate";
 import type { IconType } from "../../iconTypes";
 import ort from "../lib/ort";
+import { toOrtProvider } from "../lib/ortProvider";
 import removeobj from "../lib/removeObj";
 
 function icon(src: IconType) {
@@ -1441,7 +1442,9 @@ async function magicPen() {
             return;
         }
         maskOrt = await ort.InferenceSession.create(modelPath, {
-            executionProviders: [{ name: store.get("AI.运行后端") || "cpu" }],
+            executionProviders: [
+                { name: toOrtProvider(store.get("AI.运行后端")) },
+            ],
         });
     }
     if (!photo || !photoSrc) return;

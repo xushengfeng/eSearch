@@ -15,6 +15,7 @@ import store from "../../../lib/store/renderStore";
 import { typedEntries } from "../../../lib/utils";
 import type { IconType } from "../../iconTypes";
 import ort from "../lib/ort";
+import { toOrtProvider } from "../lib/ortProvider";
 import { Class, cssVar, getImgUrl, initStyle } from "../root/root";
 
 function initRecord() {
@@ -251,7 +252,9 @@ async function initSeg() {
         segPath: path.join(__dirname, "../../assets/onnx/seg", "seg.onnx"),
         ort,
         ortOption: {
-            executionProviders: [{ name: store.get("AI.运行后端") || "cpu" }],
+            executionProviders: [
+                { name: toOrtProvider(store.get("AI.运行后端")) },
+            ],
         },
         shape: [256, 144],
         invertOpacity: true,
