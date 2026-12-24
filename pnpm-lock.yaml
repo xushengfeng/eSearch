@@ -32,6 +32,9 @@ importers:
       '@erase2d/fabric':
         specifier: ^1.2.1
         version: 1.2.1(fabric@7.4.0)
+      '@lukeed/zlib':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@xushengfeng/fasttext_wasm':
         specifier: 1.0.6
         version: 1.0.6
@@ -89,9 +92,6 @@ importers:
       onnxruntime-node:
         specifier: ^1.31.1
         version: 1.31.1
-      pako:
-        specifier: ^3.0.3
-        version: 3.0.3
       picture_match:
         specifier: ^0.2.0
         version: 0.2.0
@@ -1021,6 +1021,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.30':
     resolution: {integrity: sha512-GQ7Nw5G2lTu/BtHTKfXhKHok2WGetd4XYcVKGx00SjAk8GMwgJM3zr6zORiPGuOE+/vkc90KtTosSSvaCjKb2Q==}
+
+  '@lukeed/zlib@0.1.0':
+    resolution: {integrity: sha512-zeP6yR9/VYp2lLjncdXHqA+gXEnq0TX2+OVvI1XG3jCXnJJhjE6j7qHETmydxXHMVO7m5zjHmRSZ4YQjACO1Vg==}
 
   '@malept/cross-spawn-promise@2.0.0':
     resolution: {integrity: sha512-1DpKU0Z5ThltBwjNySMC14g0CkbyhCaz9FkhxqNsZI6uAPJXFS8cMXlBKo26FJ8ZuW6S9GCMcR9IO5k2X5/9Fg==}
@@ -2395,9 +2398,6 @@ packages:
     resolution: {integrity: sha512-TYOanM3wGwNGsZN2cVTYPArw454xnXj5qmWF1bEoAc4+cU/ol7GVh7odevjp1FNHduHc3KZMcFduxU5Xc6uJRQ==}
     engines: {node: '>=10'}
 
-  pako@3.0.3:
-    resolution: {integrity: sha512-tmrebBBYI5FOw8QICGwJNqE8fotC8R+gwcxOvoFNv+GKehOI6Lc6YBolNcQNnC4v96l1wt7rh102ifD4kVeZAQ==}
-
   parse5@7.3.0:
     resolution: {integrity: sha512-IInvU7fabl34qmi9gY8XOVxhYyMyuH2xUNpb2q8/Y+7552KlejkRvqvD19nMoUW/uQGGbqNpA6Tufu5FL5BZgw==}
 
@@ -3741,6 +3741,8 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
+
+  '@lukeed/zlib@0.1.0': {}
 
   '@malept/cross-spawn-promise@2.0.0':
     dependencies:
@@ -5166,8 +5168,6 @@ snapshots:
   p-limit@3.1.0:
     dependencies:
       yocto-queue: 0.1.0
-
-  pako@3.0.3: {}
 
   parse5@7.3.0:
     dependencies:

@@ -1,4 +1,4 @@
-import { deflate } from "pako";
+import type { Deflate } from "@lukeed/zlib/deflate";
 
 function paeth(a: number, b: number, c: number) {
     const p = a + b - c;
@@ -12,6 +12,7 @@ function paeth(a: number, b: number, c: number) {
 
 /** RGBA → PNG 的 zlib 数据（IDAT 内容），color type 6 / 8bit / 非隔行 */
 export function encodePngIdat(
+    deflate: Deflate,
     rgba: Uint8ClampedArray,
     width: number,
     height: number,
@@ -59,5 +60,5 @@ export function encodePngIdat(
         o += stride;
         prev = row;
     }
-    return deflate(out, { level: 9 });
+    return deflate.zlib(out, 9);
 }

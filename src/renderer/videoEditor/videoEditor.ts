@@ -31,6 +31,7 @@ const { uIOhook, UiohookKey } =
 type KeyCode = `${keyof typeof UiohookKey}`;
 const fs = require("node:fs") as typeof import("fs");
 
+import { Deflate } from "@lukeed/zlib/deflate";
 // @ts-expect-error
 import { applyPalette, GIFEncoder, quantize } from "gifenc";
 import {
@@ -2707,6 +2708,7 @@ async function saveApng() {
     await waitProcessing();
     if (!transformCs.length) return;
 
+    const deflate = await Deflate.init();
     const frames: (ApngFrame & { timestamp: number })[] = [];
     const frameIntervalMs = 1000 / srcRate;
     let prev: Uint8ClampedArray | null = null;
@@ -2730,6 +2732,7 @@ async function saveApng() {
                 mask: new Uint8Array(outputV.width * outputV.height).fill(255),
             };
             const idat = encodePngIdat(
+                deflate,
                 cropWithMask(data, rect, true),
                 rect.w,
                 rect.h,
