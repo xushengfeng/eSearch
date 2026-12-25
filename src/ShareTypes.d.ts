@@ -202,7 +202,7 @@ export interface setting {
         };
     }[];
     AI: {
-        运行后端: "cpu" | "cuda" | "coreml" | "directml" | "webgpu";
+        运行后端: "cpu" | "cuda" | "coreml" | "dml" | "webgpu";
         在线模型: {
             name: string;
             type: "chatgpt";

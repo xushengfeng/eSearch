@@ -3356,6 +3356,12 @@ function versionTrans() {
     if (store.get("屏幕翻译.语言.to") === "") {
         store.set("屏幕翻译.语言.to", matchBestLan());
     }
+    if (versionCompare(version, "15.8.0") <= 0) {
+        const backend = store.get("AI.运行后端") as unknown as string;
+        if (backend === "directml") {
+            store.set("AI.运行后端", "dml");
+        }
+    }
     if (versionCompare(version, "15.7.1") <= 0) {
         if (store.get("网络.github镜像.api") === "https://api.kkgithub.com/") {
             store.set("网络.github镜像.api", githubMirrorList.api[0]);

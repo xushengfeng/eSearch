@@ -549,7 +549,7 @@ const s: Partial<settingItem<SettingPath>> = {
                     ...(process.platform === "win32"
                         ? [
                               {
-                                  value: "directml" as const,
+                                  value: "dml" as const,
                                   name: noI18n("DirectML"),
                               },
                           ]
