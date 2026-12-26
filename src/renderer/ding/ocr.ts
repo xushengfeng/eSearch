@@ -59,17 +59,22 @@ export async function drawTranslation(
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.drawImage(source, 0, 0);
-    console.log(p);
-    if (!translateE) throw new UnConfigTranslateError();
-    const tr = await translateE(p.map((i) => i.parse.text));
-    console.log(tr);
+    try {
+        console.log(p);
+        if (!translateE) throw new UnConfigTranslateError();
+        const tr = await translateE(p.map((i) => i.parse.text));
+        console.log(tr);
 
-    for (const [i, t] of tr.entries()) {
-        const x = p[i];
-        if (t !== x.parse.text) drawText(t, ctx, x.parse.box, x.src);
+        for (const [i, t] of tr.entries()) {
+            const x = p[i];
+            if (t !== x.parse.text) drawText(t, ctx, x.parse.box, x.src);
+        }
+        data.translation = canvas.toDataURL("image/png", 1);
+        data.isTranslate = true;
+    } catch (error) {
+        canvas.remove();
+        throw error;
     }
-    data.translation = canvas.toDataURL("image/png", 1);
-    data.isTranslate = true;
 }
 
 function distance(a: [number, number], b: [number, number]) {
