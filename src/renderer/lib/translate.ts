@@ -107,6 +107,23 @@ export class BergamotTranslator implements TranslatorLike {
     }
 }
 
+async function translateOneByOne(
+    e: TranslatorLike,
+    input: string[],
+    from: string,
+    to: string,
+) {
+    const batchSize = 4;
+    const output: string[] = [];
+    for (let i = 0; i < input.length; i += batchSize) {
+        const batch = input.slice(i, i + batchSize);
+        output.push(
+            ...(await Promise.all(batch.map((text) => e.run(text, from, to)))),
+        );
+    }
+    return output;
+}
+
 export function loadTranslator(
     store: typeof import("../../../lib/store/renderStore")["default"],
 ) {
@@ -118,7 +135,13 @@ export function loadTranslator(
         if (e) {
             const lan = store.get("屏幕翻译.语言");
             const to = lan.to || store.get("语言.语言") || "zh-Hans";
-            return (input: string[]) => e.run(input, lan.from || "auto", to);
+            const from = lan.from || "auto";
+            return async (input: string[]) => {
+                const output = await e.run(input, from, to);
+                // xtranslator 会用空字符串补齐缺少的译文，此时其余译文的顺序也不可信
+                const missing = input.some((t, i) => t.trim() && !output[i]);
+                return missing ? translateOneByOne(e, input, from, to) : output;
+            };
         }
     }
 }
